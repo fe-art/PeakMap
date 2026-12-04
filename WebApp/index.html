@@ -28,9 +28,9 @@
     </script>
     <title>PEAK Game - Daily Map & Item Locations</title>
     <!-- Scripts & CSS -->
-    <link rel="stylesheet" href="style.css?v=14">
+    <link rel="stylesheet" href="style.css?v=20">
     <link rel="icon" type="image/x-icon" href="./images/BingBong.png">
-    <link rel="stylesheet" href="3d/style.css">
+    <link rel="stylesheet" href="3d/style.css?v=2">
     <script type="importmap">
     {
         "imports": {
@@ -46,7 +46,9 @@
     <script src="scripts/zoom.js?v=5"></script>
     <script src="scripts/nocache.js?v=2"></script>
     <script src="scripts/additionalSettings.js?v=2"></script>
-    <script src="scripts/script.js?v=14"></script>
+    <script src="scripts/script.js?v=16"></script>
+    <script src="scripts/calendar.js?v=5"></script>
+    <script src="scripts/biomes.js?v=2"></script>
 </head>
 
 <body>
@@ -55,18 +57,17 @@
             <img id="map" alt="Map" src="images/blackmap.jpg" draggable=false>
         </div>
         <div id="settings" class="settings-expanded">
-            <div id="hide-ui-entry" class="settings-entry">
-                <button class="desktop-only" onclick="toggleUI(this)">Hide UI</button>
+            <div id="hide-ui-entry" class="settings-entry mobile-only">
                 <button class="mobile-only" id="settings-toggle-btn" onclick="toggleSettings(this)">Settings ▼</button>
             </div>
             <div id="settings-content">
                 <div id="settings-day-entry" class="settings-entry">
-                    <p><b id="settings-day-date">...</b><br><span id="settings-day-level">...</span></p>
-                    <div class="settings-buttons">
-                        <button id="previous-day-button" onclick="previousDay()">Previous day</button>
-                        <button id="next-day-button" onclick="nextDay()">Next day</button>
+                    <div id="day-bar">
+                        <button id="previous-day-button" onclick="previousDay()" aria-label="Previous day">&#9664;</button>
+                        <button id="calendar-button" onclick="toggleCalendar()" title="Calendar"><span id="settings-day-date">...</span></button>
+                        <button id="next-day-button" onclick="nextDay()" aria-label="Next day">&#9654;</button>
                     </div>
-                    <p id="settings-day-countdown">Next island in <b id="settings-nextupdate">...</b></p>
+                    <p id="settings-day-countdown"><b id="settings-nextupdate">...</b></p>
                 </div>
                 <div id="settings-luggage-entry" class="settings-entry">
                     <label for="luggage-checkbox">
@@ -108,15 +109,10 @@
                     <input type="checkbox" id="mushrooms-checkbox" onchange="switchMushrooms(this)" checked>
                 </div>
                 <div class="settings-entry">
-                    <div class="settings-buttons">
-                        <button onclick="previousBiome()">Previous biome</button>
-                        <button onclick="nextBiome()">Next biome</button>
-                    </div>
-                    <div class="settings-angle-buttons">
-                        <button id="switch-angle-button" onclick="switchAngle()">Change angle (beta)</button>
-                    </div>
-                    <div class="settings-angle-buttons">
-                        <button id="view-3d-button" onclick="toggle3DView()">3D view (beta)</button>
+                    <div id="biome-switcher"></div>
+                    <div id="view-toggle">
+                        <button id="view-2d-button" onclick="showView(false)" aria-pressed="true">2D</button>
+                        <button id="view-3d-button" onclick="showView(true)" aria-pressed="false">3D</button>
                     </div>
                 </div>
             </div>
@@ -127,6 +123,19 @@
 
             </div>
         </div>
+        <div id="calendar" onclick="if (event.target === this) toggleCalendar()" hidden>
+            <div id="calendar-panel">
+                <div id="calendar-wishes">
+                    <div id="calendar-amulets"></div>
+                    <button onclick="toggleCalendar()">Close</button>
+                </div>
+                <div id="calendar-week">
+                    <button id="calendar-previous-week" onclick="stepCalendarWeek(-1)" aria-label="Previous week">&#9664;</button>
+                    <div id="calendar-days"></div>
+                    <button id="calendar-next-week" onclick="stepCalendarWeek(1)" aria-label="Next week">&#9654;</button>
+                </div>
+            </div>
+        </div>
         <div id="item-popup" class="ui-panel">
             <span id="item-popup-image"></span>
             <p id="item-popup-name"></p>
@@ -134,11 +143,6 @@
         <div id="bottom-container" class="expanded">
             <button id="bottom-expand" class="mobile-only" onclick="toggleBottomUI(this)">Info ▼</button>
             <div id="bottom-widgets">
-                <div id="star-reminder" class="ui-panel">
-                    <a href="https://github.com/qWojtpl/PeakMap">
-                        <h4>Appreciate my work? Grant me a star on GitHub!</h4>
-                    </a>
-                </div>
                 <div id="zoom-reminder" class="ui-panel">
                     <h2>Use scroll and mouse or pinch and drag to zoom in</h2>
                 </div>

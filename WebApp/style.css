@@ -88,7 +88,6 @@ body:has(#map[loading=true])::after {
     100% {
         transform: translate(-50%, -50%) rotate(360deg);
     }
-
 }
 
 #container {
@@ -317,19 +316,6 @@ span.icon {
     width: 50%;
 }
 
-.settings-angle-buttons {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0;
-    width: 100%;
-}
-
-.settings-angle-buttons button {
-    width: 100%;
-    margin: 0;
-}
-
 #settings p {
     margin-top: 0;
 }
@@ -383,7 +369,6 @@ button {
 button:not([disabled]):hover {
     cursor: pointer;
     scale: 1.05;
-
 }
 
 button:focus:not(:active) {
@@ -496,31 +481,10 @@ select:focus {
     }
 }
 
-#star-reminder h4 {
-    margin: 0;
-    font-size: 0.95rem;
-    font-weight: 400;
-}
-
-#star-reminder a {
-    color: white;
-    transition: color 0.3s;
-}
-
-#star-reminder a:hover {
-    color: #BEFF48;
-}
-
 a,
 a:visited {
     color: white;
     text-decoration: none;
-}
-
-#settings-day-entry p {
-    width: 100%;
-    margin: 0;
-    text-align: center;
 }
 
 #map-load-error {
@@ -578,7 +542,6 @@ footer {
 #settings-content,
 #additional-settings,
 #zoom-reminder,
-#star-reminder,
 #footer {
     max-height: fit-content;
     opacity: 1;
@@ -587,13 +550,7 @@ footer {
 }
 
 /* hidden state */
-.ui-hidden #settings-content,
-.ui-hidden #additional-settings,
-#additional-settings.ui-hidden,
-.ui-hidden #zoom-reminder,
-.ui-hidden #star-reminder,
-.ui-hidden #footer,
-.ui-hidden #bottom-expand {
+#additional-settings.ui-hidden {
     max-height: 0;
     opacity: 0;
     margin-top: 0;
@@ -601,15 +558,6 @@ footer {
     padding-top: 0;
     padding-bottom: 0;
     pointer-events: none;
-}
-
-.ui-hidden #hide-ui-entry {
-    opacity: 0;
-    transition: 0.75s all ease;
-}
-
-.ui-hidden #hide-ui-entry:hover {
-    opacity: 1;
 }
 
 @keyframes pointHover {
@@ -629,7 +577,6 @@ footer {
     100% {
         transform: translate(-50%, -50%) scale(1);
     }
-
 }
 
 @keyframes buttonClick {
@@ -649,7 +596,6 @@ footer {
     100% {
         transform: scale(1);
     }
-
 }
 
 .desktop-only {
@@ -690,8 +636,7 @@ footer {
         gap: 6px;
     }
 
-    #star-reminder,
-    #zoom-reminder {
+        #zoom-reminder {
         text-align: center;
         width: 90%;
     }
@@ -796,45 +741,254 @@ footer {
     .settings-buttons button {
         width: 100%;
     }
+}
+#calendar {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.6);
+}
 
-    #settings-day-entry {
-        padding: 4px 8px;
-    }
+#calendar[hidden] {
+    display: none;
+}
 
-    #settings-day-entry .settings-buttons {
-        display: contents;
-    }
+#calendar-panel {
+    font-size: 1.5rem;
+    max-width: calc(100vw - 16px);
+    max-height: calc(100dvh - 16px);
+    overflow: auto;
+    padding: 10px;
+    border-radius: 10px;
+    background: #2c3236;
+    color: white;
+}
 
-    #settings-day-entry p {
-        flex: 1;
-        width: auto;
-        font-size: 0.8rem;
-    }
+#calendar-wishes,
+#calendar-amulets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
 
-    #settings-day-entry #settings-day-countdown {
-        order: 2;
-        flex: 0 0 100%;
-    }
+#calendar-wishes {
+    margin-bottom: 10px;
+}
 
-    #previous-day-button {
-        order: -1;
-    }
+#calendar-amulets button {
+    width: 60px;
+    height: 60px;
+    padding: 3px;
+    opacity: 0.4;
+}
 
-    #previous-day-button,
-    #next-day-button {
-        width: auto;
-        min-width: 2.5rem;
-        align-self: stretch;
-        font-size: 0;
-    }
+#calendar-amulets button.wanted {
+    opacity: 1;
+    outline: 2px solid white;
+}
 
-    #previous-day-button::before {
-        content: "◀";
-        font-size: 1rem;
-    }
+#calendar-amulets img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
 
-    #next-day-button::before {
-        content: "▶";
-        font-size: 1rem;
-    }
+#calendar-days {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+}
+
+#calendar-days .calendar-day {
+    flex: 0 0 auto;
+    width: min(198px, 36vw);
+    padding: 7px;
+    font-size: 1.5rem;
+    border: 0;
+    border-radius: 8px;
+    background: #4a5257;
+    color: white;
+    cursor: pointer;
+}
+
+#calendar-days .calendar-day.rated {
+    background: hsl(var(--fit-hue), 60%, 32%);
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2px;
+    margin-top: 4px;
+}
+
+.calendar-cell {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.32);
+}
+
+.calendar-cell img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.calendar-cell b {
+    position: absolute;
+    right: 1px;
+    bottom: 0;
+    font-size: 22px;
+    text-shadow: 0 0 3px black, 0 0 3px black;
+}
+
+.calendar-cell.cal-none img {
+    opacity: 0.15;
+}
+
+.calendar-cell.cal-none b {
+    opacity: 0.5;
+}
+
+.calendar-cell.cal-amulet.cal-wanted {
+    outline: 2px solid white;
+    outline-offset: -2px;
+}
+
+.biome-Shore {
+    background: radial-gradient(#b98f52 15%, transparent 16%) 0 0 / 6px 6px, #e8c98a;
+}
+
+.biome-Tropics {
+    background: repeating-linear-gradient(45deg, #2e8b46 0 4px, #45b05c 4px 8px);
+}
+
+.biome-Roots {
+    background: repeating-linear-gradient(100deg, #6b3f66 0 3px, #8f5a86 3px 7px);
+}
+
+.biome-Alpine {
+    background: radial-gradient(white 25%, transparent 26%) 0 0 / 9px 9px, #8fc4e8;
+}
+
+.biome-Mesa {
+    background: repeating-linear-gradient(0deg, #c4622d 0 5px, #e08a45 5px 9px);
+}
+
+.biome-Volcano {
+    background: radial-gradient(#ff7b1a 20%, transparent 21%) 0 0 / 10px 10px, #6e1f14;
+}
+
+.biome-Swamp {
+    background: repeating-radial-gradient(circle, #1d4a48 0 3px, #2f6b63 3px 6px);
+}
+
+#calendar-panel button,
+#calendar-panel select {
+    width: auto;
+    min-width: 0;
+}
+
+#calendar-panel #calendar-amulets button {
+    width: 60px;
+    height: 60px;
+    background: #1d2124;
+}
+
+#biome-switcher {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    width: 100%;
+    margin-bottom: 0.3rem;
+}
+
+#settings #biome-switcher .biome-square {
+    width: auto;
+    min-width: 0;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 3px solid transparent;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+#settings #biome-switcher .biome-square[aria-pressed="true"] {
+    border-color: white;
+    box-shadow: 0 0 6px white;
+}
+
+#settings #biome-switcher .biome-square:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.biome-Kiln {
+    background: repeating-linear-gradient(90deg, #8a4b25 0 4px, #c9772f 4px 8px);
+}
+
+.biome-Citadel {
+    background: repeating-linear-gradient(90deg, #3b3550 0 4px, #6c5f8c 4px 8px);
+}
+
+#day-bar,
+#view-toggle {
+    display: flex;
+    width: 100%;
+    gap: 0.3rem;
+}
+
+#settings #day-bar button,
+#settings #view-toggle button {
+    margin: 0;
+    min-width: 0;
+}
+
+#settings #previous-day-button,
+#settings #next-day-button {
+    flex: 0 0 2.6rem;
+}
+
+#settings #calendar-button {
+    flex: 1;
+    white-space: nowrap;
+}
+
+#settings-day-countdown {
+    width: 100%;
+    margin: 0.3rem 0 0;
+    text-align: center;
+}
+
+#settings #view-toggle button {
+    flex: 1;
+    opacity: 0.5;
+}
+
+#settings #view-toggle button[aria-pressed="true"] {
+    opacity: 1;
+    outline: 2px solid white;
+    outline-offset: -2px;
+}
+
+#calendar-week {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#calendar-panel #calendar-week > button {
+    flex: 0 0 auto;
+    align-self: center;
+    width: 34px;
+    height: 64px;
+    padding: 0;
+    margin: 0;
 }

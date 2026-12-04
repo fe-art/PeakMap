@@ -114,14 +114,11 @@ function hasDataForDay(offset) {
 
 function updateDayNavigation() {
     const start = new Date((todayUtcDay + dayOffset) * dayMs + nextMapUtcHour * 60 * 60 * 1000);
-    const format = { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" };
-    let label = "From " + start.toLocaleString(undefined, format);
-    if (dayOffset === 0) label += " (today)";
-    const name = levelNameForDay(dayOffset);
+    const weekday = start.toLocaleDateString(undefined, { weekday: "short" });
+    const label = dayOffset === 0
+        ? "Today · " + weekday + " " + start.getDate()
+        : weekday + " " + start.toLocaleDateString(undefined, { day: "numeric", month: "short" });
     document.getElementById("settings-day-date").innerText = label;
-    document.getElementById("settings-day-level").innerText = dayLevels.hasOwnProperty(name)
-        ? name + " · " + dayLevels[name].join(", ")
-        : name + " · no data";
     document.getElementById("previous-day-button").disabled = !hasDataForDay(dayOffset - 1);
     document.getElementById("next-day-button").disabled = !hasDataForDay(dayOffset + 1);
 }
@@ -134,6 +131,7 @@ function switchDay(offset) {
     levelName = levelNameForDay(offset);
     console.log("Switching to level: " + levelName + " (day offset " + offset + ")");
     updateDayNavigation();
+    updateBiomeSwitcher();
     if (is3DActive()) {
         view3d.setLevel(levelName);
     } else {
@@ -464,70 +462,41 @@ function removeAll(biome) {
     removeMushrooms(biome);
 }
 
-function previousBiome() {
-    if (is3DActive()) {
-        view3d.step(-1);
-        return;
-    }
-    let biome = currentBiome;
-    if ((currentBiome + "").includes("_")) {
-        biome = parseInt(currentBiome.split("_")[0]);
-    }
-    loadBiome(biome - 1);
-}
-
-function switchAngle() {
-    let biome;
-    if ((currentBiome + "").includes("_")) {
-        biome = parseInt(currentBiome.split("_")[0]);
-    } else {
-        biome = currentBiome + "_side";
-    }
-    loadBiome(biome);
-}
-
-function nextBiome() {
-    if (is3DActive()) {
-        view3d.step(1);
-        return;
-    }
-    let biome = currentBiome;
-    if ((currentBiome + "").includes("_")) {
-        biome = parseInt(currentBiome.split("_")[0]);
-    }
-    loadBiome(biome + 1);
-}
-
 let view3d = null;
 
 function is3DActive() {
     return view3d != null && view3d.isActive();
 }
 
+function showView(three) {
+    if (three !== is3DActive()) toggle3DView();
+}
+
+function updateViewToggle() {
+    document.getElementById("view-2d-button").setAttribute("aria-pressed", !is3DActive());
+    document.getElementById("view-3d-button").setAttribute("aria-pressed", is3DActive());
+}
+
 async function toggle3DView() {
-    const button = document.getElementById("view-3d-button");
     if (is3DActive()) {
         const biome = view3d.deactivate();
-        button.innerText = "3D view (beta)";
+        updateViewToggle();
         loadBiome(biome);
         return;
     }
+    const button = document.getElementById("view-3d-button");
     button.disabled = true;
     try {
         if (view3d == null) {
             view3d = window.view3d || await import(new URL("3d/main.js", document.baseURI).href);
         }
-        button.innerText = "2D view";
         document.getElementById("map-load-error").style.display = "none";
         await view3d.activate(levelName, parseInt(currentBiome));
+        updateBiomeSwitcher();
     } finally {
         button.disabled = false;
+        updateViewToggle();
     }
-}
-
-function toggleUI(button) {
-    const isHidden = document.body.classList.toggle("ui-hidden");
-    button.innerText = isHidden ? "Show UI" : "Hide UI";
 }
 
 function toggleSettings(button) {
@@ -558,19 +527,11 @@ function loadBiome(biome) {
 
     console.log("Loading biome: " + biome);
 
-    const switchAngleButton = document.getElementById("switch-angle-button");
-    //
-    const buttons = Array.from(document.getElementsByTagName("button")).filter(btn => btn !== switchAngleButton);
+    const buttons = Array.from(document.getElementsByTagName("button"));
 
     buttons.forEach(button => {
         button.disabled = true;
     });
-
-    if (biome == 3 || biome == 4) {
-        switchAngleButton.disabled = true;
-    } else {
-        switchAngleButton.disabled = false;
-    }
 
     zoom = 1;
     updateZoom();
@@ -578,6 +539,7 @@ function loadBiome(biome) {
     removeAll(currentBiome);
 
     currentBiome = biome;
+    updateBiomeSwitcher();
 
     document.getElementById("map-load-error").style.display = "none";
     let map = document.getElementById("map");

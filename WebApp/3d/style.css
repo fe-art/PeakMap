@@ -15,7 +15,6 @@
 body:not(.mode-3d) .only-3d,
 body.mode-3d #container,
 body.mode-3d #no-data-yet,
-body.mode-3d .settings-angle-buttons:has(#switch-angle-button),
 #additional-settings,
 #settings-luggage-entry,
 #settings-content > .settings-entry:has(> input[id$="-checkbox"]) {
@@ -31,16 +30,7 @@ body.mode-3d #item-popup-image {
   background-position: center;
 }
 
-#tiles .tile.empty {
-  opacity: 0.35;
-  cursor: default;
-}
-
-#tiles .tile.empty:hover {
-  scale: 1;
-}
-
-body.mode-3d:not(.ui-hidden) #settings-content {
+body.mode-3d #settings-content {
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: #beff48 transparent;
@@ -50,8 +40,8 @@ body.mode-3d:not(.ui-hidden) #settings-content {
 }
 
 @media (min-width: 1281px) {
-  body:not(.ui-hidden) #settings-content {
-    max-height: var(--settings-max-height, calc(100dvh - 110px));
+  #settings-content {
+    max-height: calc(100dvh - 110px);
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: #beff48 transparent;
@@ -64,13 +54,6 @@ body.mode-3d:not(.ui-hidden) #settings-content {
   gap: 4px;
   padding: 4px 10px 8px;
   margin-bottom: 0.4rem;
-}
-
-.tile-group {
-  grid-column: 1 / -1;
-  text-align: center;
-  text-transform: uppercase;
-  font-size: 0.8rem;
 }
 
 #tiles .tile {
@@ -131,11 +114,6 @@ body.mode-3d:not(.ui-hidden) #settings-content {
 #berry .note {
   color: rgba(255, 255, 255, 0.7);
   font-size: 0.85rem;
-}
-
-.ui-hidden #berry {
-  opacity: 0;
-  pointer-events: none;
 }
 
 body.mode-3d.loading::after {

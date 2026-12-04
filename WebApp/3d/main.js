@@ -743,18 +743,12 @@ function renderTileList(countOf) {
   const el = $("tiles");
   el.innerHTML = "";
   hidePopup("tile");
-  for (const group of GROUPS) {
-    const present = group.tiles.filter((tile) => group.always || countOf(tile) > 0);
-    if (!present.length) continue;
-    const entry = document.createElement("div");
-    entry.className = "settings-entry";
-    const header = document.createElement("div");
-    header.className = "tile-group";
-    header.textContent = group.label;
-    entry.appendChild(header);
-    for (const tile of present) renderTile(entry, tile, countOf(tile));
-    el.appendChild(entry);
-  }
+  const present = TILES.filter((tile) => countOf(tile) > 0);
+  if (!present.length) return;
+  const entry = document.createElement("div");
+  entry.className = "settings-entry";
+  for (const tile of present) renderTile(entry, tile, countOf(tile));
+  el.appendChild(entry);
 }
 
 const TILE_2D = {
@@ -795,8 +789,7 @@ export function apply2dTiles() {
 function renderTile(el, tile, count) {
   const on = state.enabled.get(tile.key);
   const b = document.createElement("button");
-  b.className = `tile${on ? " on" : ""}${count ? "" : " empty"}`;
-  b.disabled = count === 0;
+  b.className = `tile${on ? " on" : ""}`;
   b.style.setProperty("--ring", tile.ring);
   b.innerHTML = `<img src="${iconUrl(tile.icon)}" alt=""><span class="count">${count}</span>`;
   b.addEventListener("click", () => {
@@ -844,8 +837,21 @@ function flyTo(areas) {
   flight = { fromPos: camera.position.clone(), fromTarget: controls.target.clone(), toPos: pos, toTarget: center.clone(), t: 0 };
 }
 
+function announceBiome() {
+  document.dispatchEvent(new CustomEvent("biome-shown"));
+}
+
+export function shownArea() {
+  return state.biome;
+}
+
+export function showArea(area) {
+  if (state.groups?.[area]) selectBiome(area);
+}
+
 function selectBiome(area) {
   state.biome = area;
+  announceBiome();
   refreshMarkers();
   flyTo([area]);
   showTerrain();
@@ -888,6 +894,7 @@ async function loadLevelData(level) {
   } else if (!order.includes(state.biome)) {
     state.biome = order[0];
   }
+  announceBiome();
   renderBerry();
   await buildMarkers();
   flyTo([state.biome]);
@@ -957,15 +964,7 @@ renderer.domElement.addEventListener("dblclick", (e) => {
   if (point) flyToPoint(point, Math.max(camera.position.distanceTo(controls.target) * 0.4, 12));
 });
 
-function fitSettings() {
-  const star = $("star-reminder").getBoundingClientRect();
-  if (!star.height) return;
-  const top = $("settings-content").getBoundingClientRect().top;
-  document.body.style.setProperty("--settings-max-height", `${Math.max(120, Math.floor(star.top - top - 8))}px`);
-}
-
 window.addEventListener("resize", () => {
-  fitSettings();
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
@@ -1003,8 +1002,6 @@ function frame() {
 
 buildUi();
 apply2dTiles();
-fitSettings();
-new ResizeObserver(fitSettings).observe($("star-reminder"));
 
 function setReminder(active) {
   const h = $("zoom-reminder")?.querySelector("h2");
