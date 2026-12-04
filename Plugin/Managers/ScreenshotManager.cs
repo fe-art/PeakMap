@@ -62,7 +62,7 @@ public static class ScreenshotManager
             return;
         }
         
-        if (segment.biome == Biome.BiomeType.Volcano && biome == 3) // Klin patch
+        if (segment.biome == Biome.BiomeType.Volcano && biome == 3)
         {
             campfire = DataManager.LevelInfo.Luggage
                 .Where(n => n.Name.ToLower().Equals("scout statue"))

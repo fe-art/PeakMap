@@ -28,7 +28,6 @@ public class PeakMapPlugin : BaseUnityPlugin
             _harmony?.UnpatchSelf();
             Log.LogInfo("Unpatched PeakMapPlugin!");
         } catch {
-            //
         }
     }
     

@@ -20,7 +20,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     initZoom(true);
 
-    // zoom toward cursor position
     document.addEventListener("wheel", (e) => {
         if (is3DActive()) {
             return;
@@ -30,7 +29,6 @@ document.addEventListener("DOMContentLoaded", () => {
         zoomAt(e.clientX, e.clientY, factor);
     }, { passive: false });
 
-    // mouse drag
     container.addEventListener("mousedown", (e) => {
         dragStartX = e.clientX;
         dragStartY = e.clientY;
@@ -51,7 +49,6 @@ document.addEventListener("DOMContentLoaded", () => {
         dragStartX = 0;
     });
 
-    // mobile touch drag and pinch zoom
     container.addEventListener("touchstart", (e) => {
         e.preventDefault();
         lastTouches = e.touches;
@@ -115,7 +112,6 @@ function initZoom(resetState = false) {
     const cw = container.offsetWidth || vw;
     const ch = container.offsetHeight || vh;
 
-    // zoom to fit max viewport unit (width for landscape, height for portrait) and set that as the minimum zoom
     minZoom = Math.max(1, Math.max(vw / cw, vh / ch));
     if (resetState || zoom <= 1 || zoom < minZoom) {
         zoom = minZoom;

@@ -4,9 +4,6 @@ using PeakMap.Objects;
 
 namespace PeakMap.Patches;
 
-/**
-* Used to save all luggage locations
- */
 [HarmonyPatch(typeof(Luggage))]
 public class LuggagePatch
 {

@@ -13,7 +13,6 @@ let startUtcDay;
 let todayUtcDay;
 let dayOffset = 0;
 
-// Info
 
 function getTodayDateKey() {
     let now = new Date();
@@ -149,7 +148,6 @@ function nextDay() {
 
 downloadAndCreateInfo();
 
-// Luggage
 
 let luggage = [];
 
@@ -202,7 +200,6 @@ function createLuggageSettings() {
     createAdditionalSettingsEntry("luggage", "Ancient statue", "scout statue.png", "scout_statue", createLuggage);
 }
 
-// Belltowers
 
 let belltowers = [];
 
@@ -244,7 +241,6 @@ function switchBelltowers(checkbox) {
     updateZoom();
 }
 
-// Animals
 
 let animals = [];
 
@@ -286,7 +282,6 @@ function switchAnimals(checkbox) {
     updateZoom();
 }
 
-// Amulets
 
 let amulets = [];
 
@@ -328,7 +323,6 @@ function switchAmulets(checkbox) {
     updateZoom();
 }
 
-// Tomb
 
 let tombs = [];
 
@@ -413,7 +407,6 @@ function switchMushrooms(checkbox) {
     updateZoom();
 }
 
-// General
 
 function createPoint(group, x, y, name, special, image) {
     const container = document.getElementById("container");
