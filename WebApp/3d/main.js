@@ -335,9 +335,7 @@ function categorizeRaw(markers) {
       .map(([n, w]) => `${Math.round((100 * w) / total)}% ${nameOf(n)}`)
       .join("\n");
     const body = `${Math.round(s.chance * 100)}% chance something grows here (${s.count?.[0]}-${s.count?.[1]} of one kind):\n${odds}`;
-    for (const p of s.spots?.length ? s.spots : [s.pos]) {
-      items.push({ tile, pos: p, group: s.group, title: tile === "berries" ? "Shroomberry spot" : "Mushroom spot", body, icon: tile === "berries" ? "Shroomberry_Purple" : "Mushroom Normie" });
-    }
+    items.push({ tile, pos: s.pos, group: s.group, title: tile === "berries" ? "Shroomberry spot" : "Mushroom spot", body, icon: tile === "berries" ? "Shroomberry_Purple" : "Mushroom Normie" });
   }
   return items;
 }
@@ -370,7 +368,19 @@ function areaUrl(area) {
   const lod = resolvedLod();
   const file = state.groups[area].file;
   const dir = `${BASE}data/${state.level}/`;
-  return lod === "lite" ? `${dir}terrain_lite.${file}.glb` : `${dir}terrain_lod${lod}.${file}.glb`;
+  return lod === "lite" ? `${dir}terrain_lite.${file}.glb.gz` : `${dir}terrain_lod${lod}.${file}.glb.gz`;
+}
+
+async function loadModel(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${response.status} ${url}`);
+  let buffer = await response.arrayBuffer();
+  const head = new Uint8Array(buffer, 0, 2);
+  if (head[0] === 0x1f && head[1] === 0x8b) {
+    buffer = await new Response(new Blob([buffer]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+  }
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  return loader.parseAsync(buffer, url.slice(0, url.lastIndexOf("/") + 1));
 }
 
 const texturedMaterials = new Map();
@@ -536,7 +546,7 @@ async function loadArea(area) {
   const promise = (async () => {
     for (let i = 0; i < 3; i++) {
       try {
-        const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url);
+        const gltf = await loadModel(url);
         gltf.scene.traverse((o) => {
           if (o.isMesh && o.material?.userData?.peakRock) {
             o.material = rockMaterial(o.material);
@@ -757,6 +767,7 @@ const TILE_2D = {
   belltower: ["belltower", null],
   amulet: ["amulets", null],
   tomb: ["tombs", null],
+  shrooms: ["mushrooms", null],
   Capybara: ["animals", ["Capybara"]],
   Antlion: ["animals", ["Antlion"]],
   Beehive: ["animals", ["Beehive"]],

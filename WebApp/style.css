@@ -171,6 +171,16 @@ body:has(#map[loading=true])::after {
     border-color: purple;
 }
 
+.point.mushrooms {
+    width: 2vmin;
+    height: 2vmin;
+    border-width: 0.2vmin;
+}
+
+.point.mushrooms.Mushroom {
+    border-color: #ff9e3d;
+}
+
 .data-frame {
     display: none;
 }
@@ -275,6 +285,10 @@ span.icon {
 .settings-entry label[for="tombs-checkbox"] span {
     background-image: url("./images/Tomb.png");
     background-size: 200%;
+}
+
+.settings-entry label[for="mushrooms-checkbox"] span {
+    background-image: url("./images/Mushroom.png");
 }
 
 .settings-entry input[type=checkbox] {
@@ -501,6 +515,35 @@ a,
 a:visited {
     color: white;
     text-decoration: none;
+}
+
+#settings-day-entry p {
+    width: 100%;
+    margin: 0;
+    text-align: center;
+}
+
+#map-load-error {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    text-align: center;
+    flex-direction: column;
+    pointer-events: none;
+    color: rgb(186, 186, 0);
+    text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+    z-index: 5;
+}
+
+#map-load-error button {
+    pointer-events: auto;
+    padding: 0.5rem 1.5rem;
 }
 
 #no-data-yet {
@@ -752,5 +795,46 @@ footer {
 
     .settings-buttons button {
         width: 100%;
+    }
+
+    #settings-day-entry {
+        padding: 4px 8px;
+    }
+
+    #settings-day-entry .settings-buttons {
+        display: contents;
+    }
+
+    #settings-day-entry p {
+        flex: 1;
+        width: auto;
+        font-size: 0.8rem;
+    }
+
+    #settings-day-entry #settings-day-countdown {
+        order: 2;
+        flex: 0 0 100%;
+    }
+
+    #previous-day-button {
+        order: -1;
+    }
+
+    #previous-day-button,
+    #next-day-button {
+        width: auto;
+        min-width: 2.5rem;
+        align-self: stretch;
+        font-size: 0;
+    }
+
+    #previous-day-button::before {
+        content: "◀";
+        font-size: 1rem;
+    }
+
+    #next-day-button::before {
+        content: "▶";
+        font-size: 1rem;
     }
 }
