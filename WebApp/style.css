@@ -138,6 +138,18 @@ body:has(#map[loading=true])::after {
     border-color: rgb(100, 99, 109);
 }
 
+.point.offscreen::after {
+    content: "\279C";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    color: #b35cff;
+    font-size: 2.4vmin;
+    line-height: 1;
+    text-shadow: 0 0 0.4vmin black;
+    transform: translate(-50%, -50%) rotate(var(--direction)) translateX(2.8vmin);
+}
+
 .point.belltower {
     border-color: purple;
 }

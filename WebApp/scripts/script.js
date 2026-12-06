@@ -173,6 +173,11 @@ function createLuggage(biome) {
             biomeJson.Luggage[i].Name.replaceAll(" ", "_"),
             `${biomeJson.Luggage[i].Name}.png`
         );
+        const direction = biomeJson.Luggage[i].Direction;
+        if (direction != null) {
+            luggage[identifier][i].classList.add("offscreen");
+            luggage[identifier][i].style.setProperty("--direction", direction + "deg");
+        }
     }
 }
 
@@ -582,7 +587,12 @@ function loadBiomeJson(biome) {
         .then(function (response) {
             return response.json();
         })
-        .then(function (json) {
+        .then(async function (json) {
+            const markers = await loadCalendarMarkers(levelName).catch(function (error) {
+                console.warn("3D markers not loaded", error);
+                return {};
+            });
+            json.Luggage = json.Luggage.concat(missingAncientLuggage(biome, dayLevels[levelName] ?? [], markers, json.Luggage));
             biomeJson = json;
             createLuggage(biome);
             createBelltowers(biome);
