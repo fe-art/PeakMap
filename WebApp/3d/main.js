@@ -563,6 +563,7 @@ async function loadArea(area) {
         await new Promise((r) => setTimeout(r, 500 * (i + 1)));
       }
     }
+    areaCache.delete(url);
     return null;
   })();
   areaCache.set(url, promise);
